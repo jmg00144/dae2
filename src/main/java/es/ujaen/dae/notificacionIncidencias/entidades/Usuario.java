@@ -17,10 +17,11 @@ public class Usuario {
 
 
   //Constructor con parametros
-  public Usuario(String nombre, String apellidos, Date fechaNacimiento, String telefono, String email, String login, String claveAcceso){
+  public Usuario(String nombre, String apellidos, Date fechaNacimiento, String direccion, String telefono, String email, String login, String claveAcceso){
     this.nombre=nombre;
     this.apellidos=apellidos;
     this.fechaNacimiento=fechaNacimiento;
+    this.direccion=direccion;
     this.telefono=telefono;
     this.email=email;
     this.login=login;
