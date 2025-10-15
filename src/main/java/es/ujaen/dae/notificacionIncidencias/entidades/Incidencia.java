@@ -1,15 +1,17 @@
 package es.ujaen.dae.notificacionIncidencias.entidades;
 import java.util.Date;
 
-    enum Estado {
-    PENDIENTE,
-    EN_EVALUACION,
-    RESUELTA
-}
+
 
 
 
 public class Incidencia {
+
+    public enum Estado {
+        PENDIENTE,
+        EN_EVALUACION,
+        RESUELTA
+    }
 
     int idIncidencia;
     TipoIncidencia tipoIncidencia; // ENUM
