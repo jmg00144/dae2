@@ -82,5 +82,11 @@ public class ServicioIncidencias {
                 .toList();
     }
 
-    
+    // Buscar por estado
+    public List<Incidencia> buscarPorEstado(Incidencia.Estado estado) {
+        return incidencias.values().stream()
+                .filter(i -> i.getEstadoIncidencia() == estado)
+                .toList();
+    }
+
 }
