@@ -1,9 +1,12 @@
 package es.ujaen.dae.notificacionIncidencias.entidades;
+import java.util.Objects;
+
+import jakarta.validation.constraints.*;
 
 public class TipoIncidencia {
-    int idTipoIncidencia;
-    String nombreTipoIncidencia;
-    String descripcionTipoIncidencia;
+    @NotNull int idTipoIncidencia;
+    @NotNull String nombreTipoIncidencia;
+    @NotNull String descripcionTipoIncidencia;
 
     public TipoIncidencia(){}
 
@@ -38,4 +41,18 @@ public class TipoIncidencia {
     public void setDescripcionTipoIncidencia(String descripcionTipoIncidencia) {
         this.descripcionTipoIncidencia = descripcionTipoIncidencia;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof TipoIncidencia)) return false;
+        TipoIncidencia that = (TipoIncidencia) o;
+        return Objects.equals(nombreTipoIncidencia, that.nombreTipoIncidencia);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(nombreTipoIncidencia);
+    }
+
 }

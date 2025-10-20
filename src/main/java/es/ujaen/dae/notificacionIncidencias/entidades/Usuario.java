@@ -1,15 +1,19 @@
 package es.ujaen.dae.notificacionIncidencias.entidades;
 import java.util.Date;
+import java.util.Objects;
+
+import jakarta.validation.constraints.*;
+
 
 public class Usuario {
-  String nombre;
-  String apellidos;
-  Date fechaNacimiento;
-  String direccion;
-  String telefono;
-  String email;
-  String login;
-  String claveAcceso;
+ @NotBlank String nombre;
+    @NotBlank String apellidos;
+    @NotNull Date fechaNacimiento;
+    @NotBlank String direccion;
+    @NotBlank String telefono;
+    @Email @NotBlank String email;
+    @NotBlank String login;
+    @NotBlank String claveAcceso;
 
 
   //Constructor vacio
@@ -91,6 +95,19 @@ public class Usuario {
 
   public void setClaveAcceso(String claveAcceso) {
     this.claveAcceso = claveAcceso;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) return true;
+    if (!(o instanceof Usuario)) return false;
+    Usuario that = (Usuario) o;
+    return Objects.equals(this.email, that.email);
+  }
+  
+  @Override
+  public int hashCode() {
+    return Objects.hash(email);
   }
 
 }

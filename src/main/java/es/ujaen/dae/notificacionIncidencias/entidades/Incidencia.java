@@ -1,6 +1,6 @@
 package es.ujaen.dae.notificacionIncidencias.entidades;
 import java.util.Date;
-
+import jakarta.validation.constraints.*;
 
 
 
@@ -13,13 +13,13 @@ public class Incidencia {
         RESUELTA
     }
 
-    int idIncidencia;
-    TipoIncidencia tipoIncidencia; // ENUM
-    Date fechaIncidencia;
-    String descripcionIncidencia;
-    String localizacionIncidencia;
-    Estado estadoIncidencia; // ENUM
-    Usuario usuarioIncidencia;
+    @NotNull int idIncidencia;
+    @NotNull TipoIncidencia tipoIncidencia; // ENUM
+    @NotBlank Date fechaIncidencia;
+    @NotBlank String descripcionIncidencia;
+    @NotNull String localizacionIncidencia;
+    @NotEmpty Estado estadoIncidencia; // ENUM
+    @NotNull Usuario usuarioIncidencia;
 
     public Incidencia(){}
 
