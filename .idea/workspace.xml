@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="ea8ef359-88ae-40cb-80be-e022a37f4dd3" name="Changes" comment="UML ACTUALIZADO" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="editable-svg" />
+        <option value="Class" />
+        <option value="Exception" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="main" />
+      </map>
+    </option>
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitLabMergeRequestFiltersHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPENED&quot;,
+    &quot;assignee&quot;: {
+      &quot;type&quot;: &quot;org.jetbrains.plugins.gitlab.mergerequest.ui.filters.GitLabMergeRequestsFiltersValue.MergeRequestsMemberFilterValue.MergeRequestsAssigneeFilterValue&quot;,
+      &quot;username&quot;: &quot;jmg00144&quot;,
+      &quot;fullname&quot;: &quot;Javier Martinez&quot;
+    }
+  }
+}</component>
+  <component name="GitLabMergeRequestsSettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;first&quot;: &quot;git@gitlab.com:proyecto_dae/entrega.git&quot;,
+    &quot;second&quot;: &quot;90759ed5-82a0-489b-86dc-db1450667f76&quot;
+  }
+}</component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="CurrentFile" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 2
+}</component>
+  <component name="ProjectId" id="33NmhsNXCduAOVM8Hlg3rACmuGt" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.Main.executor": "Run",
+    "Application.es.ujaen.dae.notificacionIncidencias.Main.executor": "Run",
+    "Application.es.ujaen.dae.notincidencias.Main.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "git-widget-placeholder": "main",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/javim/Desktop/entrega-dae",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\javim\Desktop\entrega-dae" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\javim\Desktop\entrega-dae" />
+    </key>
+  </component>
+  <component name="RunManager" selected="Application.Main">
+    <configuration name="Main" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="org.example.Main" />
+      <module name="Entrega" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="es.ujaen.dae.notificacionIncidencias.Main" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="es.ujaen.dae.notificacionIncidencias.Main" />
+      <module name="Entrega" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Application.Main" />
+        <item itemvalue="Application.es.ujaen.dae.notificacionIncidencias.Main" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-9823dce3aa75-fdfe4dae3a2d-intellij.indexing.shared.core-IU-243.21565.193" />
+        <option value="bundled-js-predefined-d6986cc7102b-e768b9ed790e-JavaScript-IU-243.21565.193" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="ea8ef359-88ae-40cb-80be-e022a37f4dd3" name="Changes" comment="" />
+      <created>1759166025652</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1759166025652</updated>
+      <workItem from="1759166026798" duration="368000" />
+      <workItem from="1759742379398" duration="284000" />
+      <workItem from="1759765799597" duration="1247000" />
+      <workItem from="1759767095474" duration="1049000" />
+      <workItem from="1759768164206" duration="2268000" />
+      <workItem from="1759777040907" duration="6000" />
+      <workItem from="1760537133950" duration="1243000" />
+      <workItem from="1760541003166" duration="5019000" />
+      <workItem from="1760947216481" duration="1532000" />
+      <workItem from="1762188692886" duration="38000" />
+      <workItem from="1762188782863" duration="116000" />
+      <workItem from="1762188916829" duration="726000" />
+    </task>
+    <task id="LOCAL-00001" summary="Carpetas básicas añadidas. Rama Desarrollo creada">
+      <option name="closed" value="true" />
+      <created>1759166234705</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1759166234705</updated>
+    </task>
+    <task id="LOCAL-00002" summary="Resto de archivos creados">
+      <option name="closed" value="true" />
+      <created>1759166313187</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1759166313187</updated>
+    </task>
+    <task id="LOCAL-00003" summary="Paquetes modificados">
+      <option name="closed" value="true" />
+      <created>1759766620964</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1759766620964</updated>
+    </task>
+    <task id="LOCAL-00004" summary="uml añadido">
+      <option name="closed" value="true" />
+      <created>1759767524745</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1759767524745</updated>
+    </task>
+    <task id="LOCAL-00005" summary="Clases Incidencia y TipoIncicencias creadas">
+      <option name="closed" value="true" />
+      <created>1759769948451</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1759769948451</updated>
+    </task>
+    <task id="LOCAL-00006" summary="pom.xml modificado">
+      <option name="closed" value="true" />
+      <created>1760543186905</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1760543186905</updated>
+    </task>
+    <task id="LOCAL-00007" summary="ServicioIncidencias y excepción IncidenciaNoEncontrada creados.">
+      <option name="closed" value="true" />
+      <created>1760543821289</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1760543821289</updated>
+    </task>
+    <task id="LOCAL-00008" summary="UML ACTUALIZADO">
+      <option name="closed" value="true" />
+      <created>1760955622156</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1760955622156</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Carpetas básicas añadidas. Rama Desarrollo creada" />
+    <MESSAGE value="Resto de archivos creados" />
+    <MESSAGE value="Paquetes modificados" />
+    <MESSAGE value="uml añadido" />
+    <MESSAGE value="Clases Incidencia y TipoIncicencias creadas" />
+    <MESSAGE value="pom.xml modificado" />
+    <MESSAGE value="ServicioIncidencias y excepción IncidenciaNoEncontrada creados." />
+    <MESSAGE value="UML ACTUALIZADO" />
+    <option name="LAST_COMMIT_MESSAGE" value="UML ACTUALIZADO" />
+  </component>
+</project>

@@ -1,0 +1,98 @@
+Index: src/main/java/es/ujaen/dae/notificacionIncidencias/servicios/servicioNotificaciones.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/es/ujaen/dae/notificacionIncidencias/servicios/servicioNotificaciones.java b/src/main/java/es/ujaen/dae/notificacionIncidencias/servicios/ServicioNotificaciones.java
+rename from src/main/java/es/ujaen/dae/notificacionIncidencias/servicios/servicioNotificaciones.java
+rename to src/main/java/es/ujaen/dae/notificacionIncidencias/servicios/ServicioNotificaciones.java
+--- a/src/main/java/es/ujaen/dae/notificacionIncidencias/servicios/servicioNotificaciones.java	(revision 55ae8298d9af5a9559f4abe0ca4c884e277bafc5)
++++ b/src/main/java/es/ujaen/dae/notificacionIncidencias/servicios/ServicioNotificaciones.java	(date 1760542776113)
+@@ -1,8 +1,86 @@
+ package es.ujaen.dae.notificacionIncidencias.servicios;
++import es.ujaen.dae.notificacionIncidencias.entidades.Incidencia;
++import es.ujaen.dae.notificacionIncidencias.entidades.TipoIncidencia;
++import es.ujaen.dae.notificacionIncidencias.entidades.Usuario;
++import jakarta.validation.Valid;
++import jakarta.validation.constraints.Email;
++import jakarta.validation.constraints.FutureOrPresent;
++import jakarta.validation.constraints.NotBlank;
++import java.time.LocalDate;
++import java.util.List;
++import java.util.Map;
++import java.util.Optional;
++import java.util.TreeMap;
++import org.springframework.beans.factory.annotation.Value;
++import org.springframework.scheduling.annotation.Scheduled;
++import org.springframework.stereotype.Service;
++import org.springframework.validation.annotation.Validated;
++
++
+ /*
+  * @author: Maria Lucia Gomez Gutierrez
+  * @author: Javier Martinez Gonzalez
+  */
+-public class servicioNotificaciones {
++@Service
++@Validated
++public class ServicioNotificaciones {
++    Map<Integer, Incidencia> incidencias;
++    Map<String, Usuario> usuarios;
++
++    @Value("${meses-historico:12}")
++    int mesesHistorico;
+ 
++    // Usuario administrador especial
++    private static final Usuario administrador = new Usuario("admin", "admin", java.sql.Date.valueOf("2000-01-01"), "admin", "000000000", "admin@gmail.com", "admin", "secreto");
++
++    private static int idIncidencia = 1;
++
++    public ServicioNotificaciones() {
++        incidencias = new TreeMap<>();
++        usuarios = new TreeMap<>();
++    }
++
++    public void nuevoUsuario(@Valid Usuario usuario) {
++        if (usuario.getEmail().equals(administrador.getEmail()))
++            throw new RuntimeException("Usuario ya registrado como administrador");
++        if (usuarios.containsKey(usuario.getEmail()))
++            throw new RuntimeException("Usuario ya registrado");
++        usuarios.put(usuario.getEmail(), usuario);
++    }
++
++    public Optional<Usuario> login(@Email String email, String clave) {
++        if (administrador.getEmail().equals(email) && administrador.getClaveAcceso().equals(clave))
++            return Optional.of(administrador);
++        Usuario usuario = usuarios.get(email);
++        return (usuario != null && usuario.getClaveAcceso().equals(clave)) ? Optional.of(usuario) : Optional.empty();
++    }
++
++    public Incidencia nuevaIncidencia(@Valid Usuario usuario, @Valid TipoIncidencia tipo, @NotBlank String descripcion, @FutureOrPresent LocalDate fechaLimite) {
++        if (!usuarios.containsKey(usuario.getEmail()))
++            throw new RuntimeException("Usuario no registrado");
++        // Adaptar a Date
++        java.util.Date fechaIncidencia = java.sql.Date.valueOf(LocalDate.now());
++        Incidencia incidencia = new Incidencia(idIncidencia++, tipo, fechaIncidencia, descripcion, "", Incidencia.Estado.PENDIENTE, usuario);
++        incidencias.put(incidencia.getIdIncidencia(), incidencia);
++        return incidencia;
++    }
++
++    public List<Incidencia> buscarIncidenciasPorTipo(@Valid TipoIncidencia tipo) {
++        return incidencias.values().stream()
++                .filter(i -> i.getTipoIncidencia().equals(tipo))
++                .toList();
++    }
++
++    public List<Incidencia> buscarIncidenciasPorUsuario(@Valid Usuario usuario) {
++        return incidencias.values().stream()
++                .filter(i -> i.getUsuarioIncidencia().equals(usuario))
++                .toList();
++    }
++
++    @Scheduled(cron="0 0 0 1 * ?")
++    public void eliminarIncidenciasAntiguas() {
++        var fechaLimite = java.sql.Date.valueOf(LocalDate.now().minusMonths(mesesHistorico));
++        incidencias.values().removeIf(i -> i.getFechaIncidencia().before(fechaLimite));
++    }
+ }
++
