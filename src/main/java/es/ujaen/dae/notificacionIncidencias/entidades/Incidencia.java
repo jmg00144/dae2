@@ -13,34 +13,34 @@ public class Incidencia {
         RESUELTA
     }
 
-    @NotNull int idIncidencia;
+    int id;
     @NotNull TipoIncidencia tipoIncidencia; // ENUM
-    @NotBlank Date fechaIncidencia;
-    @NotBlank String descripcionIncidencia;
-    @NotNull String localizacionIncidencia;
-    @NotEmpty Estado estadoIncidencia; // ENUM
-    @NotNull Usuario usuarioIncidencia;
+    @NotNull Date fecha;
+    @NotBlank String descripcion;
+    @NotBlank String localizacion;
+    @NotNull Estado estado; // ENUM
+    @NotNull Usuario usuario;
 
     public Incidencia(){}
 
-    public Incidencia(int idIncidencia, TipoIncidencia tipoIncidencia, Date fechaIncidencia, String descripcionIncidencia, String localizacionIncidencia,Estado EstadoIncidencia, Usuario usuarioIncidencia){
-        this.idIncidencia = idIncidencia;
+    public Incidencia(int id, TipoIncidencia tipoIncidencia, Date fecha, String descripcion, String localizacion,Estado estado, Usuario usuario){
+        this.id = id;
         this.tipoIncidencia = tipoIncidencia;
-        this.fechaIncidencia = fechaIncidencia;
-        this.descripcionIncidencia = descripcionIncidencia;
-        this.localizacionIncidencia = localizacionIncidencia;
-        this.estadoIncidencia = EstadoIncidencia;
-        this.usuarioIncidencia = usuarioIncidencia;
+        this.fecha = fecha;
+        this.descripcion = descripcion;
+        this.localizacion = localizacion;
+        this.estado = estado;
+        this.usuario = usuario;
     }
 
     // Getters y Setters
 
-    public int getIdIncidencia() {
-        return idIncidencia;
+    public int getId() {
+        return id;
     }
 
-    public void setIdIncidencia(int idIncidencia) {
-        this.idIncidencia = idIncidencia;
+    public void setId(int id) {
+        this.id = id;
     }
 
     public TipoIncidencia getTipoIncidencia() {
@@ -51,43 +51,43 @@ public class Incidencia {
         this.tipoIncidencia = tipoIncidencia;
     }
 
-    public Date getFechaIncidencia() {
-        return fechaIncidencia;
+    public Date getFecha() {
+        return fecha;
     }
 
-    public void setFechaIncidencia(Date fechaIncidencia) {
-        this.fechaIncidencia = fechaIncidencia;
+    public void setFecha(Date fecha) {
+        this.fecha = fecha;
     }
 
-    public String getDescripcionIncidencia() {
-        return descripcionIncidencia;
+    public String getDescripcion() {
+        return descripcion;
     }
 
-    public void setDescripcionIncidencia(String descripcionIncidencia) {
-        this.descripcionIncidencia = descripcionIncidencia;
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
     }
 
-    public String getLocalizacionIncidencia() {
-        return localizacionIncidencia;
+    public String getLocalizacion() {
+        return localizacion;
     }
 
-    public void setLocalizacionIncidencia(String localizacionIncidencia) {
-        this.localizacionIncidencia = localizacionIncidencia;
+    public void setLocalizacion(String localizacion) {
+        this.localizacion = localizacion;
     }
 
-    public Estado getEstadoIncidencia() {
-        return estadoIncidencia;
+    public Estado getEstado() {
+        return estado;
     }
 
-    public void setEstadoIncidencia(Estado estadoIncidencia) {
-        this.estadoIncidencia = estadoIncidencia;
+    public void setEstado(Estado estado) {
+        this.estado = estado;
     }
 
-    public Usuario getUsuarioIncidencia() {
-        return usuarioIncidencia;
+    public Usuario getUsuario() {
+        return usuario;
     }
 
-    public void setUsuarioIncidencia(Usuario usuarioIncidencia) {
-        this.usuarioIncidencia = usuarioIncidencia;
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
     }
 }
