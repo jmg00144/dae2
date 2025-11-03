@@ -17,14 +17,13 @@ import java.time.LocalDate;
 import java.util.*;
 
 @Service
-@Validated
 public class ServicioIncidencias {
     private final Map<Integer, Incidencia> incidencias = new TreeMap<>();
     private final Map<String, Usuario> usuarios = new TreeMap<>();
     private static int idIncidencia = 1;
 
     // Registro de usuario
-    public void registrarUsuario(@Valid Usuario usuario) {
+    public void registrarUsuario( Usuario usuario) {
         if (usuarios.containsKey(usuario.getEmail()))
             throw new ClienteRegistrado();
         usuarios.put(usuario.getEmail(), usuario);
@@ -37,12 +36,12 @@ public class ServicioIncidencias {
     }
 
     // Crear incidencia
-    public Incidencia crearIncidencia(@Valid Usuario usuario, @Valid TipoIncidencia tipo, @NotBlank String descripcion, @FutureOrPresent LocalDate fechaLimite) {
+    public Incidencia crearIncidencia( Usuario usuario,  TipoIncidencia tipo, @NotBlank String descripcion, @FutureOrPresent LocalDate fechaLimite) {
         if (!usuarios.containsKey(usuario.getEmail()))
             throw new IncidenciaNoValida();
         java.util.Date fechaIncidencia = java.sql.Date.valueOf(LocalDate.now());
         Incidencia incidencia = new Incidencia(idIncidencia++, tipo, fechaIncidencia, descripcion, "", Incidencia.Estado.PENDIENTE, usuario);
-        incidencias.put(incidencia.getIdIncidencia(), incidencia);
+        incidencias.put(incidencia.getId(), incidencia);
         return incidencia;
     }
 
@@ -51,8 +50,8 @@ public class ServicioIncidencias {
         Incidencia incidencia = incidencias.get(id);
         if (incidencia == null)
             throw new IncidenciaNoEncontrada();
-        incidencia.setDescripcionIncidencia(nuevaDescripcion);
-        incidencia.setLocalizacionIncidencia(nuevaLocalizacion);
+        incidencia.setDescripcion(nuevaDescripcion);
+        incidencia.setLocalizacion(nuevaLocalizacion);
     }
 
     // Cambiar estado de incidencia
@@ -60,7 +59,7 @@ public class ServicioIncidencias {
         Incidencia incidencia = incidencias.get(id);
         if (incidencia == null)
             throw new IncidenciaNoEncontrada();
-        incidencia.setEstadoIncidencia(nuevoEstado);
+        incidencia.setEstado(nuevoEstado);
     }
 
     // Eliminar incidencia
@@ -69,14 +68,14 @@ public class ServicioIncidencias {
     }
 
     // Buscar por usuario
-    public List<Incidencia> buscarPorUsuario(@Valid Usuario usuario) {
+    public List<Incidencia> buscarPorUsuario( Usuario usuario) {
         return incidencias.values().stream()
-                .filter(i -> i.getUsuarioIncidencia().equals(usuario))
+                .filter(i -> i.getUsuario().equals(usuario))
                 .toList();
     }
 
     // Buscar por tipo
-    public List<Incidencia> buscarPorTipo(@Valid TipoIncidencia tipo) {
+    public List<Incidencia> buscarPorTipo( TipoIncidencia tipo) {
         return incidencias.values().stream()
                 .filter(i -> i.getTipoIncidencia().equals(tipo))
                 .toList();
