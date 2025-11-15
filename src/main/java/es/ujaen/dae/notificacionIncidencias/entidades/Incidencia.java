@@ -1,10 +1,20 @@
 package es.ujaen.dae.notificacionIncidencias.entidades;
 import java.util.Date;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Transient;
+import jakarta.persistence.EnumType;
+
 import jakarta.validation.constraints.*;
 
 
 
-
+@Entity
 public class Incidencia {
 
     public enum Estado {
@@ -13,14 +23,32 @@ public class Incidencia {
         RESUELTA
     }
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     int id;
-    @NotNull TipoIncidencia tipoIncidencia; // ENUM
-    @NotNull Date fecha;
-    @NotBlank String descripcion;
-    @NotBlank String localizacion;
-    @NotNull Estado estado; // ENUM
-    @NotNull Usuario usuario;
 
+    @NotNull 
+    TipoIncidencia tipoIncidencia;
+    
+    @NotNull 
+    Date fecha;
+    
+    @NotBlank 
+    String descripcion;
+    
+    @NotBlank 
+    String localizacion;
+    
+    @Enumerated(EnumType.STRING) 
+    @NotNull 
+    Estado estado; // ENUM
+    
+    //Temporalmente transient para no complicar con relaciones
+    @Transient
+    @NotNull 
+    Usuario usuario;
+
+    //Constructor vacio
     public Incidencia(){}
 
     public Incidencia(int id, TipoIncidencia tipoIncidencia, Date fecha, String descripcion, String localizacion,Estado estado, Usuario usuario){

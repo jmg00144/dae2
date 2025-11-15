@@ -1,19 +1,41 @@
 package es.ujaen.dae.notificacionIncidencias.entidades;
 import java.util.Date;
 import java.util.Objects;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
 
 import jakarta.validation.constraints.*;
 
-
+@Entity
 public class Usuario {
- @NotBlank String nombre;
-    @NotBlank String apellidos;
-    @NotNull Date fechaNacimiento;
-    @NotBlank String direccion;
-    @NotBlank String telefono;
-    @Email @NotBlank String email;
-    @NotBlank String login;
-    @NotBlank String claveAcceso;
+    //Clave primaria
+    @Id
+    @Email @NotBlank 
+    String email;
+    
+    @NotBlank 
+    String nombre;
+    
+    @NotBlank 
+    String apellidos;
+    
+    @NotNull 
+    Date fechaNacimiento;
+    
+    @NotBlank 
+    String direccion;
+    
+    @NotBlank 
+    String telefono;
+
+    @NotBlank 
+    String login;
+    
+    @NotBlank 
+    String claveAcceso;
 
 
   //Constructor vacio

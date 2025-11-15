@@ -1,13 +1,26 @@
 package es.ujaen.dae.notificacionIncidencias.entidades;
 import java.util.Objects;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 
 import jakarta.validation.constraints.*;
 
+@Entity
 public class TipoIncidencia {
-    @NotNull int id;
-    @NotNull String nombre;
-    @NotNull String descripcion;
+    //Clave primaria
+    @Id
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    int id;
 
+    @NotNull 
+    String nombre;
+
+    @NotNull 
+    String descripcion;
+
+    //Constructor vacio
     public TipoIncidencia(){}
 
     public TipoIncidencia(int idTipoIncidencia, String nombreTipoIncidencia, String descripcionTipoIncidencia){
