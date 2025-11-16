@@ -10,9 +10,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
-@Transactional
 @Repository
+@Transactional
 public class RepositorioUsuario {
+
     @PersistenceContext
     private EntityManager em;
 
@@ -55,4 +56,3 @@ public class RepositorioUsuario {
         em.remove(m);
     }
 }
-

@@ -12,33 +12,39 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 
-@Transactional
 @Repository
+@Transactional
 public class RepositorioIncidencia {
+
     @PersistenceContext
     private EntityManager em;
 
+    // Guardar o actualizar incidencia
     public Incidencia save(Incidencia incidencia) {
         return em.merge(incidencia);
     }
 
+    // Buscar por ID
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public Optional<Incidencia> findById(Integer id) {
         return Optional.ofNullable(em.find(Incidencia.class, id));
     }
 
+    // Eliminar incidencia
     public void delete(Incidencia incidencia) {
         Incidencia m = em.contains(incidencia) ? incidencia : em.merge(incidencia);
         em.remove(m);
     }
 
+    // Buscar incidencias por usuario
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public List<Incidencia> findByUsuario(Usuario usuario) {
-        return em.createQuery("select i from Incidencia i where i.usuario = :usuario", Incidencia.class)
+        return em.createQuery("select i from Incidencia i where i.usuarioIncidencia = :usuario", Incidencia.class)
                 .setParameter("usuario", usuario)
                 .getResultList();
     }
 
+    // Buscar incidencias por tipo
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public List<Incidencia> findByTipoIncidencia(TipoIncidencia tipo) {
         return em.createQuery("select i from Incidencia i where i.tipoIncidencia = :tipo", Incidencia.class)
@@ -46,6 +52,7 @@ public class RepositorioIncidencia {
                 .getResultList();
     }
 
+    // Comprobar si existen incidencias de un tipo
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public boolean existsByTipoIncidencia(TipoIncidencia tipo) {
         Long count = em.createQuery("select count(i) from Incidencia i where i.tipoIncidencia = :tipo", Long.class)
