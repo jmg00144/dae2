@@ -83,7 +83,7 @@ public class ServicioIncidencias {
     public Incidencia crearIncidencia(Usuario usuario, TipoIncidencia tipo, @NotBlank String descripcion) {
         Usuario u = usuarioRepo.findByEmail(usuario.getEmail()).orElseThrow(IncidenciaNoValida::new);
 
-        if (tipo.getIdTipoIncidencia() == 0 || !tipoRepo.existsById(tipo.getIdTipoIncidencia())) {
+        if (tipo.getId() == 0 || !tipoRepo.existsById(tipo.getId())) {
             tipo = tipoRepo.save(tipo);
         }
 
@@ -96,14 +96,14 @@ public class ServicioIncidencias {
         if (incidencia == null)
             throw new IncidenciaNoEncontrada();
 
-        Incidencia managed = incidenciaRepo.findById(incidencia.getIdIncidencia()).orElseThrow(IncidenciaNoEncontrada::new);
+        Incidencia managed = incidenciaRepo.findById(incidencia.getId()).orElseThrow(IncidenciaNoEncontrada::new);
 
-        if (!((managed.getUsuarioIncidencia().equals(usuarioActual) && managed.getEstadoIncidencia() == Incidencia.Estado.PENDIENTE)
+        if (!((managed.getUsuario().equals(usuarioActual) && managed.getEstado() == Incidencia.Estado.PENDIENTE)
                 || usuarioActual.equals(administrador)))
             throw new IncidenciaNoValida();
 
-        managed.setDescripcionIncidencia(nuevaDescripcion);
-        managed.setLocalizacionIncidencia(nuevaLocalizacion);
+        managed.setDescripcion(nuevaDescripcion);
+        managed.setLocalizacion(nuevaLocalizacion);
         incidenciaRepo.save(managed);
     }
 
@@ -115,8 +115,8 @@ public class ServicioIncidencias {
         if (!usuarioActual.equals(administrador))
             throw new IncidenciaNoValida();
 
-        Incidencia managed = incidenciaRepo.findById(incidencia.getIdIncidencia()).orElseThrow(IncidenciaNoEncontrada::new);
-        managed.setEstadoIncidencia(nuevoEstado);
+        Incidencia managed = incidenciaRepo.findById(incidencia.getId()).orElseThrow(IncidenciaNoEncontrada::new);
+        managed.setEstado(nuevoEstado);
         incidenciaRepo.save(managed);
     }
 
@@ -125,9 +125,9 @@ public class ServicioIncidencias {
         if (incidencia == null)
             throw new IncidenciaNoEncontrada();
 
-        Incidencia managed = incidenciaRepo.findById(incidencia.getIdIncidencia()).orElseThrow(IncidenciaNoEncontrada::new);
+        Incidencia managed = incidenciaRepo.findById(incidencia.getId()).orElseThrow(IncidenciaNoEncontrada::new);
 
-        if (!((managed.getUsuarioIncidencia().equals(usuarioActual) && managed.getEstadoIncidencia() == Incidencia.Estado.PENDIENTE)
+        if (!((managed.getUsuario().equals(usuarioActual) && managed.getEstado() == Incidencia.Estado.PENDIENTE)
                 || usuarioActual.equals(administrador)))
             throw new IncidenciaNoValida();
 
@@ -135,7 +135,7 @@ public class ServicioIncidencias {
     }
 
     public void crearTipoIncidencia(TipoIncidencia nuevoTipo, Usuario usuarioActual) {
-        if (!usuarioActual.equals(administrador) || tipoRepo.existsByNombre(nuevoTipo.getNombreTipoIncidencia()))
+        if (!usuarioActual.equals(administrador) || tipoRepo.existsByNombre(nuevoTipo.getNombre()))
             throw new TipoIncidenciaNoValida();
 
         tipoRepo.save(nuevoTipo);
