@@ -1,4 +1,5 @@
 package es.ujaen.dae.notificacionIncidencias.entidades;
+import java.util.List;
 import java.util.Date;
 import java.util.Objects;
 import jakarta.persistence.Entity;
@@ -6,8 +7,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
-
+import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.*;
+
 
 @Entity
 public class Usuario {
@@ -37,7 +39,8 @@ public class Usuario {
     @NotBlank 
     String claveAcceso;
 
-
+    @OneToMany(mappedBy = "usuario")
+    private List<Incidencia> incidencias;
   //Constructor vacio
   public Usuario(){}
 

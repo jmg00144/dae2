@@ -6,6 +6,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Transient;
 import jakarta.persistence.EnumType;
@@ -27,7 +28,9 @@ public class Incidencia {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     int id;
 
-    @NotNull 
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "tipoincidencia_id")
+    @NotNull
     TipoIncidencia tipoIncidencia;
     
     @NotNull 
@@ -43,9 +46,8 @@ public class Incidencia {
     @NotNull 
     Estado estado; // ENUM
     
-    //Temporalmente transient para no complicar con relaciones
-    @Transient
-    @NotNull 
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "usuario_id")
     Usuario usuario;
 
     //Constructor vacio
