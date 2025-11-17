@@ -33,7 +33,7 @@ public class RepositorioTipoIncidencia {
 
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public boolean existsByNombre(String nombre) {
-        Long count = em.createQuery("select count(t) from TipoIncidencia t where t.nombreTipoIncidencia = :nombre", Long.class)
+        Long count = em.createQuery("select count(t) from TipoIncidencia t where t.nombre = :nombre", Long.class)
                 .setParameter("nombre", nombre)
                 .getSingleResult();
         return count != null && count > 0;

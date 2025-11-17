@@ -39,7 +39,7 @@ public class RepositorioIncidencia {
     // Buscar incidencias por usuario
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public List<Incidencia> findByUsuario(Usuario usuario) {
-        return em.createQuery("select i from Incidencia i where i.usuarioIncidencia = :usuario", Incidencia.class)
+        return em.createQuery("select i from Incidencia i where i.usuario = :usuario", Incidencia.class)
                 .setParameter("usuario", usuario)
                 .getResultList();
     }
@@ -59,5 +59,12 @@ public class RepositorioIncidencia {
                 .setParameter("tipo", tipo)
                 .getSingleResult();
         return count != null && count > 0;
+    }
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<Incidencia> findByEstado(Incidencia.Estado estado) {
+        return em.createQuery("SELECT i FROM Incidencia i WHERE i.estado = :estado", Incidencia.class)
+                 .setParameter("estado", estado)
+                 .getResultList();
     }
 }

@@ -19,10 +19,10 @@ class TestIncidencia {
         Incidencia incidencia = new Incidencia(1, tipo, java.sql.Date.valueOf(LocalDate.of(2000, 1, 1)), "No hay internet", "Oficina 3", Incidencia.Estado.PENDIENTE, usuario);
 
         // Comprobar que los objetos están correctamente asignados
-        assertThat(incidencia.getUsuarioIncidencia()).isEqualTo(usuario);
+        assertThat(incidencia.getUsuario()).isEqualTo(usuario);
         assertThat(incidencia.getTipoIncidencia()).isEqualTo(tipo);
-        assertThat(incidencia.getEstadoIncidencia()).isEqualTo(Incidencia.Estado.PENDIENTE);
-        assertThat(incidencia.getDescripcionIncidencia()).isEqualTo("No hay internet");
-        assertThat(incidencia.getLocalizacionIncidencia()).isEqualTo("Oficina 3");
+        assertThat(incidencia.getEstado()).isEqualTo(Incidencia.Estado.PENDIENTE);
+        assertThat(incidencia.getDescripcion()).isEqualTo("No hay internet");
+        assertThat(incidencia.getLocalizacion()).isEqualTo("Oficina 3");
     }
 }

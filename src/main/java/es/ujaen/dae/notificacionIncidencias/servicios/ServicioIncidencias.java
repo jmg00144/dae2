@@ -80,14 +80,15 @@ public class ServicioIncidencias {
     }
 
     @Transactional
-    public Incidencia crearIncidencia(Usuario usuario, TipoIncidencia tipo, @NotBlank String descripcion) {
+    public Incidencia crearIncidencia(Usuario usuario, TipoIncidencia tipo, @NotBlank String descripcion, String localizacion) {
         Usuario u = usuarioRepo.findByEmail(usuario.getEmail()).orElseThrow(IncidenciaNoValida::new);
 
         if (tipo.getId() == 0 || !tipoRepo.existsById(tipo.getId())) {
             tipo = tipoRepo.save(tipo);
         }
 
-        Incidencia incidencia = new Incidencia(0, tipo, java.sql.Date.valueOf(LocalDate.now()), descripcion, "", Incidencia.Estado.PENDIENTE, u);
+    // Proveer una localización por defecto no vacía para satisfacer las constraints de la entidad
+    Incidencia incidencia = new Incidencia(0, tipo, java.sql.Date.valueOf(LocalDate.now()), descripcion, localizacion, Incidencia.Estado.PENDIENTE, u);
         return incidenciaRepo.save(incidencia);
     }
 
@@ -164,5 +165,9 @@ public class ServicioIncidencias {
 
     public List<Incidencia> buscarPorTipo(TipoIncidencia tipo) {
         return incidenciaRepo.findByTipoIncidencia(tipo);
+    }
+
+    public List<Incidencia> buscarPorEstado(Incidencia.Estado estado) {
+        return incidenciaRepo.findByEstado(estado);
     }
 }

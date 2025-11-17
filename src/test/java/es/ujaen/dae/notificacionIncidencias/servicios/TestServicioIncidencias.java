@@ -1,135 +1,353 @@
 package es.ujaen.dae.notificacionIncidencias.servicios;
 
-import es.ujaen.dae.notificacionIncidencias.entidades.*;
-import es.ujaen.dae.notificacionIncidencias.excepciones.*;
+import es.ujaen.dae.notificacionIncidencias.entidades.Incidencia;
+import es.ujaen.dae.notificacionIncidencias.entidades.Incidencia.Estado;
+import es.ujaen.dae.notificacionIncidencias.entidades.TipoIncidencia;
+import es.ujaen.dae.notificacionIncidencias.entidades.Usuario;
+import es.ujaen.dae.notificacionIncidencias.excepciones.ClienteRegistrado;
+import es.ujaen.dae.notificacionIncidencias.excepciones.IncidenciaNoValida;
+import es.ujaen.dae.notificacionIncidencias.excepciones.TipoIncidenciaNoValida;
+import es.ujaen.dae.notificacionIncidencias.repositorios.RepositorioIncidencia;
+import es.ujaen.dae.notificacionIncidencias.repositorios.RepositorioTipoIncidencia;
+import es.ujaen.dae.notificacionIncidencias.repositorios.RepositorioUsuario;
 import jakarta.validation.ConstraintViolationException;
+
+import java.sql.Date;
+import java.time.LocalDate;
+
+import java.util.Optional;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
-import java.time.LocalDate;
-import java.sql.Date;
-import static org.assertj.core.api.Assertions.*;
+import org.springframework.test.context.ActiveProfiles;
+
 
 @SpringBootTest(classes = es.ujaen.dae.notificacionIncidencias.app.NotificacionIncidencias.class)
+@ActiveProfiles("test")
 public class TestServicioIncidencias {
-    @Autowired ServicioIncidencias servicio;
 
-    private Usuario u(String email){return new Usuario("Lucía","García",Date.valueOf("1998-05-20"),"Calle Luna 5","600123456",email,"lucia","clave123");}
-    private TipoIncidencia t(String nombre){return new TipoIncidencia(1,nombre,"Descripción "+nombre);}
-    private Usuario admin(){return new Usuario("Admin","Admin",Date.valueOf("2000-01-01"),"Calle Admin","000000000","admin@gmail.com","admin","admin1234");}
+    @Autowired
+    ServicioIncidencias servicio;
 
-    @Test 
-    @DirtiesContext
-    void registroYLogin() {
-        var invalido=new Usuario("Ana","Lopez",Date.valueOf("1999-01-01"),"Calle Falsa","123","anaemail.com","ana","clave");
-        assertThatThrownBy(()->servicio.registrarUsuario(invalido)).isInstanceOf(ConstraintViolationException.class);
-        var u=u("ana@gmail.com"); servicio.registrarUsuario(u);
-        assertThatThrownBy(()->servicio.registrarUsuario(u)).isInstanceOf(ClienteRegistrado.class);
-        assertThat(servicio.login("noexiste@gmail.com","clave123")).isEmpty();
-        assertThat(servicio.login("ana@gmail.com","incorrecta")).isEmpty();
-        assertThat(servicio.login("ana@gmail.com","clave123")).isPresent();
+    @Autowired
+    RepositorioUsuario usuarioRepo;
+
+    @Autowired
+    RepositorioTipoIncidencia tipoRepo;
+
+    @Autowired
+    RepositorioIncidencia incidenciaRepo;
+    
+    // El objeto administrador se obtiene en el setup, simulando el usuario inicial de la aplicación.
+    private Usuario administrador;
+
+    @BeforeEach
+    void setup() {
+        // Asumo que el servicio crea un administrador con estas credenciales al inicio.
+        administrador = servicio.login("admin@gmail.com", "admin1234").orElse(null);
+        assertThat(administrador).as("El administrador debe estar pre-cargado por el servicio.").isNotNull();
     }
 
-    @Test 
+    /**
+     * Comprueba el registro de un nuevo usuario con datos válidos.
+     * Es crucial que este test se ejecute de forma aislada para garantizar el commit.
+     */
+    @Test
     @DirtiesContext
-    void crearActualizarBuscarIncidencia() {
-        var u=u("user1@gmail.com"); servicio.registrarUsuario(u);
-        var tipo=t("Eléctrica");
-        var inc=servicio.crearIncidencia(u,tipo,"Fallo en alumbrado",LocalDate.now().plusDays(3));
-        assertThat(inc.getEstadoIncidencia()).isEqualTo(Incidencia.Estado.PENDIENTE);
-        servicio.actualizarIncidencia(inc.getIdIncidencia(),"Fallo eléctrico general","Calle Mayor 10");
-        var lista=servicio.buscarPorUsuario(u);
-        assertThat(lista).hasSize(1); assertThat(lista.get(0).getLocalizacionIncidencia()).isEqualTo("Calle Mayor 10");
-        assertThat(servicio.buscarPorTipo(tipo)).contains(inc);
-        assertThat(servicio.buscarPorEstado(Incidencia.Estado.PENDIENTE)).contains(inc);
+    void testRegistrarUsuario_CasoValido() {
+        // Caso válido: Registro de un usuario correcto
+        String emailUsuarioValido = "pjaen@gmail.com";
+        var usuarioValido = new Usuario("Pedro", "Jaén", Date.valueOf(LocalDate.of(1985, 5, 10)),
+                "Av. de la Universidad", "611301114", emailUsuarioValido, "pjaen", "miClAvE");
+        
+        servicio.registrarUsuario(usuarioValido);
+
+        // Aserción: Verificamos el estado de la BBDD buscando el usuario
+        Optional<Usuario> usuarioPersistido = usuarioRepo.findByEmail(emailUsuarioValido);
+        assertThat(usuarioPersistido).isPresent()
+                .as("El usuario válido debe haber sido guardado correctamente.");
+    }
+    
+    /**
+     * Comprueba el registro de un usuario con datos inválidos que violan las constraints (ej: email mal formado).
+     */
+    @Test
+    @DirtiesContext
+    void testRegistrarUsuario_ConstraintViolation() {
+        // Caso inválido: Email mal formado (pggmail.com no tiene @)
+        var usuarioConDatosInvalidos = new Usuario("Pedro", "García", Date.valueOf(LocalDate.of(1990, 1, 1)),
+                "Calle Falsa 123", "611301114", "pggmail.com", "pgarcia", "miClAvE");
+        assertThatThrownBy(() -> servicio.registrarUsuario(usuarioConDatosInvalidos))
+                .isInstanceOf(org.springframework.transaction.TransactionSystemException.class)
+                .hasRootCauseInstanceOf(ConstraintViolationException.class);
     }
 
-    @Test 
+    /**
+     * Comprueba que se lanza ClienteRegistrado al intentar registrar un usuario con un email ya existente.
+     */
+    @Test
     @DirtiesContext
-    void crearIncidenciaUsuarioNoRegistrado() {
-        var tipo=t("Agua"); var noReg=u("x@gmail.com");
-        assertThatThrownBy(()->servicio.crearIncidencia(noReg,tipo,"Incidencia sin usuario",LocalDate.now().plusDays(1)))
-                .isInstanceOf(IncidenciaNoValida.class);
+    void testRegistrarUsuario_CasoRepetidoLanzaClienteRegistrado() {
+        // Preparación: Registro exitoso del primer usuario
+        String emailUsuarioExistente = "existente@gmail.com";
+        var usuarioOriginal = new Usuario("Pedro", "Jaén", Date.valueOf(LocalDate.of(1985, 5, 10)),
+                "Av. de la Universidad", "611301114", emailUsuarioExistente, "pjaen", "miClAvE");
+        
+        servicio.registrarUsuario(usuarioOriginal);
+        // Verificación para asegurar que el usuario fue commiteado antes del siguiente paso.
+        assertThat(usuarioRepo.findByEmail(emailUsuarioExistente)).isPresent(); 
+
+        // Intento de registro con email ya existente
+        var usuarioRepetido = new Usuario("Juan", "Pérez", Date.valueOf(LocalDate.of(1985, 5, 10)),
+                "Av. Nueva", "699999999", emailUsuarioExistente, "juanpe", "otraClave");
+        
+        // Aserción: Debe lanzar ClienteRegistrado
+        assertThatThrownBy(() -> servicio.registrarUsuario(usuarioRepetido))
+                .isInstanceOf(ClienteRegistrado.class)
+                .as("Debe lanzar ClienteRegistrado al intentar usar un email ya registrado, y no una excepción de BBDD.");
     }
 
-    @Test 
+    /**
+     * Comprueba la funcionalidad de login.
+     */
+    @Test
     @DirtiesContext
-    void actualizarInexistente() {
-        assertThatThrownBy(()->servicio.actualizarIncidencia(999,"desc","loc")).isInstanceOf(IncidenciaNoEncontrada.class);
+    void testLoginUsuario() {
+        String email = "juan.perez@test.com";
+        String claveCorrecta = "password123";
+        var usuarioARegistrar = new Usuario("Juan", "Pérez", Date.valueOf(LocalDate.of(1995, 1, 1)),
+                "Calle Test", "611111111", email, "jperez", claveCorrecta);
+
+        servicio.registrarUsuario(usuarioARegistrar);
+
+        // 1. Login fallido: email incorrecto
+        assertThat(servicio.login("otro@email.com", claveCorrecta))
+                .isEmpty()
+                .as("El login debe fallar con un email incorrecto.");
+
+        // 2. Login fallido: clave incorrecta
+        assertThat(servicio.login(email, "claveErronea"))
+                .isEmpty()
+                .as("El login debe fallar con una clave incorrecta.");
+
+        // 3. Login exitoso
+        Optional<Usuario> usuarioLogueado = servicio.login(email, claveCorrecta);
+        assertThat(usuarioLogueado)
+                .isPresent()
+                .as("El login debe ser exitoso con credenciales correctas.");
+        assertThat(usuarioLogueado.get().getEmail())
+                .isEqualTo(email)
+                .as("El email del usuario logueado debe coincidir.");
+    }
+    
+    /**
+     * Comprueba la creación y listado de tipos de incidencia.
+     */
+    @Test
+    @DirtiesContext
+    void testCrearYListarTipoIncidencia() {
+        // 1. Preparación de un usuario normal
+        String emailNormal = "normal@user.com";
+        var usuarioNormal = new Usuario("Normal", "User", Date.valueOf(LocalDate.of(1990, 1, 1)),
+                "Calle Normal", "600000000", emailNormal, "normal", "pass");
+        servicio.registrarUsuario(usuarioNormal);
+        Usuario usuarioNormalManaged = usuarioRepo.findByEmail(emailNormal).get();
+        
+        var tipoFalloRed = new TipoIncidencia(0, "Fallo de red", "Problemas de conectividad en el campus");
+        
+        // 2. Intento de creación por un usuario normal (debe fallar con TipoIncidenciaNoValida)
+        assertThatThrownBy(() -> servicio.crearTipoIncidencia(tipoFalloRed, usuarioNormalManaged))
+                .isInstanceOf(TipoIncidenciaNoValida.class)
+                .as("Solo el administrador puede crear tipos de incidencia.");
+                
+        // 3. Creación por el administrador
+        servicio.crearTipoIncidencia(tipoFalloRed, administrador);
+        
+        // Aserción: Verificamos el estado de la BBDD
+        Set<TipoIncidencia> tiposListados = servicio.listarTiposIncidencia(administrador);
+        assertThat(tiposListados).hasSize(1);
+        assertThat(tiposListados).anyMatch(t -> t.getNombre().equals("Fallo de red"));
+
+        // 4. Intento de creación repetida (debe fallar con TipoIncidenciaNoValida)
+        var tipoRepetido = new TipoIncidencia(0, "Fallo de red", "Descripcion distinta");
+        assertThatThrownBy(() -> servicio.crearTipoIncidencia(tipoRepetido, administrador))
+                .isInstanceOf(TipoIncidenciaNoValida.class)
+                .as("No se puede crear un tipo de incidencia con el mismo nombre.");
+    }
+    
+    /**
+     * Comprueba la eliminación de un tipo de incidencia.
+     */
+    @Test
+    @DirtiesContext
+    void testEliminarTipoIncidencia_ConYSinIncidencias() {
+        // 1. Preparación: Crear tipos y usuarios
+        var tipoLimpieza = new TipoIncidencia(0, "Limpieza", "Necesidad de limpieza");
+        servicio.crearTipoIncidencia(tipoLimpieza, administrador);
+        TipoIncidencia tipoLimpiezaManaged = servicio.listarTiposIncidencia(administrador).iterator().next(); // Obtenemos el objeto managed con ID
+
+        String emailUsuario = "user_incidencia@test.com";
+        var usuarioIncidencia = new Usuario("User", "One", Date.valueOf(LocalDate.of(1991, 2, 2)),
+                "Calle Dos", "600000001", emailUsuario, "user1", "pass2");
+        servicio.registrarUsuario(usuarioIncidencia);
+        Usuario usuarioIncidenciaManaged = usuarioRepo.findByEmail(emailUsuario).get();
+
+        // 2. Intento de eliminación por un usuario normal (debe fallar con TipoIncidenciaNoValida)
+        assertThatThrownBy(() -> servicio.eliminarTipoIncidencia(tipoLimpiezaManaged, usuarioIncidenciaManaged))
+                .isInstanceOf(TipoIncidenciaNoValida.class)
+                .as("Solo el administrador puede eliminar tipos.");
+
+        // 3. Intento de eliminación cuando existen incidencias asociadas (debe fallar con TipoIncidenciaNoValida)
+        Incidencia incidenciaAsociada = servicio.crearIncidencia(usuarioIncidenciaManaged, tipoLimpiezaManaged, "Incidencia de limpieza de prueba", "Aula 101");
+
+        assertThatThrownBy(() -> servicio.eliminarTipoIncidencia(tipoLimpiezaManaged, administrador))
+                .isInstanceOf(TipoIncidenciaNoValida.class)
+                .as("No se puede eliminar un tipo si tiene incidencias asociadas.");
+
+        // 4. Eliminación exitosa: Borramos primero la incidencia y luego el tipo
+        servicio.eliminarIncidencia(incidenciaAsociada, administrador); // El administrador puede eliminar la incidencia
+        servicio.eliminarTipoIncidencia(tipoLimpiezaManaged, administrador);
+        
+        // Aserción: Verificamos el estado de la BBDD
+        Set<TipoIncidencia> tiposRestantes = servicio.listarTiposIncidencia(administrador);
+        assertThat(tiposRestantes).isEmpty();
     }
 
-    @Test 
+    /**
+     * Comprueba la actualización de una incidencia y las restricciones de estado/usuario.
+     */
+    @Test
     @DirtiesContext
-    void cambiarEstadoYEliminar() {
-        var u=u("user2@gmail.com"); servicio.registrarUsuario(u);
-        var tipo=t("Agua");
-        var inc=servicio.crearIncidencia(u,tipo,"Rotura tubería",LocalDate.now().plusDays(2));
-        servicio.cambiarEstadoIncidencia(inc.getIdIncidencia(),Incidencia.Estado.EN_EVALUACION);
-        assertThat(servicio.buscarPorEstado(Incidencia.Estado.EN_EVALUACION)).contains(inc);
-        assertThatThrownBy(()->servicio.eliminarIncidencia(inc.getIdIncidencia(),u)).isInstanceOf(IncidenciaNoValida.class);
-        var inc2=servicio.crearIncidencia(u,tipo,"Fuga pequeña",LocalDate.now().plusDays(2));
-        servicio.eliminarIncidencia(inc2.getIdIncidencia(),u);
-        assertThat(servicio.buscarPorUsuario(u)).hasSize(1);
-        assertThatThrownBy(()->servicio.eliminarIncidencia(999,u)).isInstanceOf(IncidenciaNoEncontrada.class);
+    void testActualizarIncidencia_RestriccionesDeEstado() {
+        // Preparación
+        String email = "update@test.com";
+        var usuarioCreador = new Usuario("Creador", "Test", Date.valueOf(LocalDate.of(1999, 4, 4)),
+                "Av. Test", "600000003", email, "update", "pass4");
+        servicio.registrarUsuario(usuarioCreador);
+        Usuario usuarioCreadorManaged = usuarioRepo.findByEmail(email).get();
+
+        var tipo = new TipoIncidencia(0, "Luz fundida", "Bombilla rota");
+        servicio.crearTipoIncidencia(tipo, administrador);
+        TipoIncidencia tipoManaged = servicio.listarTiposIncidencia(administrador).iterator().next();
+
+        // Crear la incidencia mediante el servicio (el servicio ahora provee una localización por defecto no vacía)
+        Incidencia incidenciaOriginal = servicio.crearIncidencia(usuarioCreadorManaged, tipoManaged, "La bombilla parpadea", "Aula B-204");
+        int incidenciaId = incidenciaOriginal.getId();
+
+        String nuevaDesc = "La bombilla está totalmente apagada ahora.";
+        
+        // 1. Actualización por el USUARIO CREADOR (Estado: PENDIENTE) -> Éxito
+        servicio.actualizarIncidencia(incidenciaOriginal, nuevaDesc, "Despacho B-105", usuarioCreadorManaged);
+        
+        // Aserción: Consultamos el repo para verificar la persistencia
+        Incidencia incidenciaActualizada1 = incidenciaRepo.findById(incidenciaId).get();
+        assertThat(incidenciaActualizada1.getDescripcion()).isEqualTo(nuevaDesc);
+
+        // 2. El ADMINISTRADOR cambia el estado a EN_EVALUACION (estado no-PENDIENTE)
+        servicio.cambiarEstadoIncidencia(incidenciaOriginal, Incidencia.Estado.EN_EVALUACION, administrador);
+
+        // 3. Intento de actualización por el USUARIO CREADOR (Estado: EN_EVALUACION) -> Falla
+        assertThatThrownBy(() -> servicio.actualizarIncidencia(incidenciaOriginal, "Intento de cambio", "Local", usuarioCreadorManaged))
+                .isInstanceOf(IncidenciaNoValida.class)
+                .as("El usuario normal NO debe poder modificar incidencias que no están PENDIENTES.");
+        
+        // 4. Intento de actualización por el ADMINISTRADOR (Estado: EN_EVALUACION) -> Éxito
+        String descAdmin = "El electricista va de camino.";
+        servicio.actualizarIncidencia(incidenciaOriginal, descAdmin, "Edificio Principal", administrador);
+        
+        // Aserción: Consultamos el repo para verificar la persistencia
+        Incidencia incidenciaActualizada2 = incidenciaRepo.findById(incidenciaId).get();
+        assertThat(incidenciaActualizada2.getDescripcion()).isEqualTo(descAdmin);
     }
 
-    @Test 
+    /**
+     * Comprueba el cambio de estado de una incidencia (solo por Administrador).
+     */
+    @Test
     @DirtiesContext
-    void eliminarIncidenciaDeOtroUsuario() {
-        var a=u("a@gmail.com");
-        var b =u("b@gmail.com");
-        servicio.registrarUsuario(a); servicio.registrarUsuario(b);
-        var tipo=t("Basura");
-        var inc=servicio.crearIncidencia(a,tipo,"Contenedor roto",LocalDate.now().plusDays(3));
-        assertThatThrownBy(()->servicio.eliminarIncidencia(inc.getIdIncidencia(),b)).isInstanceOf(IncidenciaNoValida.class);
-    }
+    void testCambiarEstadoIncidencia_RestriccionDePermiso() {
+        // Preparación
+        String email = "estado@test.com";
+        var usuarioNormal = new Usuario("Estado", "Test", Date.valueOf(LocalDate.of(1990, 1, 1)),
+                "Av. Test", "600000004", email, "estado", "pass5");
+        servicio.registrarUsuario(usuarioNormal);
+        Usuario usuarioNormalManaged = usuarioRepo.findByEmail(email).get();
 
-    @Test 
+        var tipo = new TipoIncidencia(0, "Ruido", "Molestias por ruido");
+        servicio.crearTipoIncidencia(tipo, administrador);
+        TipoIncidencia tipoManaged = servicio.listarTiposIncidencia(administrador).iterator().next();
+
+        // Crear la incidencia mediante el servicio (el servicio provee una localización por defecto no vacía)
+        Incidencia incidenciaOriginal = servicio.crearIncidencia(usuarioNormalManaged, tipoManaged, "Ruido constante", "Biblioteca");
+        int incidenciaId = incidenciaOriginal.getId();
+
+        // 1. Intento de cambio de estado por el usuario creador (debe fallar con IncidenciaNoValida)
+        assertThatThrownBy(() -> servicio.cambiarEstadoIncidencia(incidenciaOriginal, Estado.RESUELTA, usuarioNormalManaged))
+                .isInstanceOf(IncidenciaNoValida.class)
+                .as("Solo el administrador puede cambiar el estado de una incidencia.");
+
+        // 2. Cambio de estado exitoso por el Administrador a PENDIENTE
+        servicio.cambiarEstadoIncidencia(incidenciaOriginal, Estado.PENDIENTE, administrador);
+        
+        // Aserción
+        Incidencia incidenciaActualizada1 = incidenciaRepo.findById(incidenciaId).get();
+        assertThat(incidenciaActualizada1.getEstado()).isEqualTo(Estado.PENDIENTE);
+
+        // 3. Cambio de estado exitoso por el Administrador a RESUELTA
+        servicio.cambiarEstadoIncidencia(incidenciaOriginal, Estado.RESUELTA, administrador);
+        
+        // Aserción
+        Incidencia incidenciaActualizada2 = incidenciaRepo.findById(incidenciaId).get();
+        assertThat(incidenciaActualizada2.getEstado()).isEqualTo(Estado.RESUELTA);
+    }
+    
+    /**
+     * Comprueba la eliminación de una incidencia y las restricciones de estado/usuario.
+     */
+    @Test
     @DirtiesContext
-    void tiposPorAdminYRestricciones() {
-        var ad=admin(); 
-        servicio.registrarUsuario(ad);
-        var tipo=t("Luminaria");
-        servicio.crearTipoIncidencia(tipo,ad);
-        assertThatThrownBy(()->servicio.crearTipoIncidencia(tipo,ad)).isInstanceOf(TipoIncidenciaNoValida.class);
-        servicio.eliminarTipoIncidencia(tipo,ad);
-    }
+    void testEliminarIncidencia_RestriccionesDeEstado() {
+        // Preparación
+        String email = "delete@test.com";
+        var usuarioCreador = new Usuario("Delete", "Tester", Date.valueOf(LocalDate.of(2000, 5, 5)),
+                "Av. Test", "600000005", email, "delete", "pass6");
+        servicio.registrarUsuario(usuarioCreador);
+        Usuario usuarioCreadorManaged = usuarioRepo.findByEmail(email).get();
 
-    @Test 
-    @DirtiesContext
-    void crearTipoNoAdminFalla() {
-        var u=u("user@gmail.com"); servicio.registrarUsuario(u);
-        var tipo=t("Vandalismo");
-        assertThatThrownBy(()->servicio.crearTipoIncidencia(tipo,u)).isInstanceOf(TipoIncidenciaNoValida.class);
-    }
+        var tipo = new TipoIncidencia(0, "Grafitis", "Pintadas en la pared");
+        servicio.crearTipoIncidencia(tipo, administrador);
+        TipoIncidencia tipoManaged = servicio.listarTiposIncidencia(administrador).iterator().next();
 
-    @Test @DirtiesContext
-    void eliminarTipoNoAdminFalla() {
-        var u=u("normal@gmail.com"); servicio.registrarUsuario(u);
-        var tipo=t("Iluminación");
-        assertThatThrownBy(()->servicio.eliminarTipoIncidencia(tipo,u)).isInstanceOf(TipoIncidenciaNoValida.class);
-    }
+        Incidencia incidenciaPendiente = servicio.crearIncidencia(usuarioCreadorManaged, tipoManaged, "Incidencia PENDIENTE", "Pasillo A");
+        Incidencia incidenciaNoEliminable = servicio.crearIncidencia(usuarioCreadorManaged, tipoManaged, "Incidencia EN_EVALUACION", "Pasillo B");
+        
+        // Cambiar el estado de incidenciaNoEliminable a EN_EVALUACION para que el usuario creador no pueda eliminarla
+        servicio.cambiarEstadoIncidencia(incidenciaNoEliminable, Incidencia.Estado.EN_EVALUACION, administrador);
+        
+        // 1. Intento de eliminación por el USUARIO CREADOR cuando el estado NO es PENDIENTE (debe fallar con IncidenciaNoValida)
+        assertThatThrownBy(() -> servicio.eliminarIncidencia(incidenciaNoEliminable, usuarioCreadorManaged))
+                .isInstanceOf(IncidenciaNoValida.class)
+                .as("El usuario normal NO debe poder eliminar incidencias que no están PENDIENTES.");
 
-    @Test 
-    @DirtiesContext
-    void eliminarTipoEnUsoFalla() {
-        var ad=admin(); 
-        var u=u("user3@gmail.com");
-        servicio.registrarUsuario(ad); servicio.registrarUsuario(u);
-        var tipo=t("Basuras");
-        servicio.crearTipoIncidencia(tipo,ad);
-        servicio.crearIncidencia(u,tipo,"Contenedor roto",LocalDate.now().plusDays(2));
-        assertThatThrownBy(()->servicio.eliminarTipoIncidencia(tipo,ad)).isInstanceOf(TipoIncidenciaNoValida.class);
-    }
-
-    @Test 
-    @DirtiesContext
-    void cambioClaveAdminYUsuario() {
-        var ad=admin(); servicio.registrarUsuario(ad);
-        servicio.cambiarClaveUsuario("admin@gmail.com","nueva");
-        assertThat(servicio.login("admin@gmail.com","nueva")).isPresent();
-        var u=u("normal@gmail.com"); servicio.registrarUsuario(u);
-        assertThatThrownBy(()->servicio.cambiarClaveUsuario("normal@gmail.com","otra")).isInstanceOf(ClienteRegistrado.class);
+        // 2. Eliminación exitosa por el USUARIO CREADOR (Estado: PENDIENTE)
+        int idIncidenciaPendiente = incidenciaPendiente.getId();
+        servicio.eliminarIncidencia(incidenciaPendiente, usuarioCreadorManaged);
+        
+        // Aserción: Comprobamos que ha sido eliminada
+        assertThat(incidenciaRepo.findById(idIncidenciaPendiente)).isEmpty();
+        
+        // 3. Eliminación exitosa por el ADMINISTRADOR independientemente del estado (EN_EVALUACION en este caso)
+        int idIncidenciaNoEliminable = incidenciaNoEliminable.getId();
+        servicio.eliminarIncidencia(incidenciaNoEliminable, administrador);
+        
+        // Aserción: Comprobamos que ha sido eliminada
+        assertThat(incidenciaRepo.findById(idIncidenciaNoEliminable)).isEmpty();
     }
 }

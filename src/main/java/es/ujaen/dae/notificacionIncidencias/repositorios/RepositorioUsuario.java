@@ -47,8 +47,8 @@ public class RepositorioUsuario {
         return em.find(Usuario.class, id) != null;
     }
 
-    public Usuario save(Usuario usuario) {
-        return em.merge(usuario);
+    public void save(Usuario usuario) {
+       em.persist(usuario);
     }
 
     public void delete(Usuario usuario) {
