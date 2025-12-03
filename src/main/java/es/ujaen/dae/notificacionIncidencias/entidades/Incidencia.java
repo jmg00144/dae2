@@ -1,5 +1,7 @@
 package es.ujaen.dae.notificacionIncidencias.entidades;
 import java.util.Date;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import java.util.Objects;
 import jakarta.persistence.Entity;
@@ -22,8 +24,11 @@ public class Incidencia {
     @Embeddable
     public static class Localizacion {
         @NotNull
+        @Column(nullable = false)
         private Double latitud;
+
         @NotNull
+        @Column(nullable = false)
         private Double longitud;
 
         // Constructor vacío requerido por JPA
@@ -85,9 +90,8 @@ public class Incidencia {
     
     @NotBlank 
     String descripcion;
-
-
-    @NotBlank 
+ 
+    @NotNull
     Localizacion localizacion;
     
     @Enumerated(EnumType.STRING) 
