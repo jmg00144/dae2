@@ -21,7 +21,9 @@ public class Incidencia {
 
     @Embeddable
     public static class Localizacion {
+        @NotNull
         private Double latitud;
+        @NotNull
         private Double longitud;
 
         // Constructor vacío requerido por JPA
@@ -83,7 +85,8 @@ public class Incidencia {
     
     @NotBlank 
     String descripcion;
-    
+
+
     @NotBlank 
     Localizacion localizacion;
     
