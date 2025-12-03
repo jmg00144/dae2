@@ -54,7 +54,7 @@ public class ServicioIncidencias {
                 .filter(u -> u.getClaveAcceso().equals(clave));
     }
 
-    @Transactional
+    //Modificación de entidad gestionada, atomicidad en Repositorio
     public void cambiarClaveUsuario(Usuario usuarioActual, String nuevaClave) {
         if (nuevaClave == null || nuevaClave.isBlank())
             throw new ClienteRegistrado();
@@ -64,7 +64,7 @@ public class ServicioIncidencias {
         usuarioRepo.save(u);
     }
 
-    @Transactional
+    //Modificación de entidad gestionada, atomicidad en Repositorio
     public void actualizarDatosUsuario(Usuario usuarioActual, String nuevoNombre, String nuevosApellidos, Date nuevaFechaNacimiento, String nuevaDireccion, String nuevoTelefono, @Email String nuevoEmail) {
         Usuario u = usuarioRepo.findByEmail(usuarioActual.getEmail()).orElseThrow(ClienteRegistrado::new);
         if (u.equals(administrador))
@@ -79,7 +79,7 @@ public class ServicioIncidencias {
         usuarioRepo.save(u);
     }
 
-    @Transactional
+    //Se asume que no es una única unidad atómica de negocio
     public Incidencia crearIncidencia(Usuario usuario, TipoIncidencia tipo, @NotBlank String descripcion, Incidencia.Localizacion localizacion) {
         Usuario u = usuarioRepo.findByEmail(usuario.getEmail()).orElseThrow(IncidenciaNoValida::new);
 
@@ -92,7 +92,7 @@ public class ServicioIncidencias {
         return incidenciaRepo.save(incidencia);
     }
 
-    @Transactional
+    //Modificación de entidad gestionada, atomicidad en Repositorio
     public void actualizarIncidencia(Incidencia incidencia, String nuevaDescripcion, Incidencia.Localizacion nuevaLocalizacion, Usuario usuarioActual) {
         if (incidencia == null)
             throw new IncidenciaNoEncontrada();
@@ -108,7 +108,7 @@ public class ServicioIncidencias {
         incidenciaRepo.save(managed);
     }
 
-    @Transactional
+    //Modificación de entidad gestionada, atomicidad en Repositorio
     public void cambiarEstadoIncidencia(Incidencia incidencia, Incidencia.Estado nuevoEstado, Usuario usuarioActual) {
         if (incidencia == null)
             throw new IncidenciaNoEncontrada();
@@ -121,7 +121,7 @@ public class ServicioIncidencias {
         incidenciaRepo.save(managed);
     }
 
-    @Transactional
+    //Lógica de negocio + delete. El delete es atómico en Repositorio
     public void eliminarIncidencia(Incidencia incidencia, Usuario usuarioActual) {
         if (incidencia == null)
             throw new IncidenciaNoEncontrada();
@@ -135,6 +135,7 @@ public class ServicioIncidencias {
         incidenciaRepo.delete(managed);
     }
 
+    //Lógica de negocio + save. El save es atómico en Repositorio
     public void crearTipoIncidencia(TipoIncidencia nuevoTipo, Usuario usuarioActual) {
         if (!usuarioActual.equals(administrador) || tipoRepo.existsByNombre(nuevoTipo.getNombre()))
             throw new TipoIncidenciaNoValida();
@@ -142,6 +143,7 @@ public class ServicioIncidencias {
         tipoRepo.save(nuevoTipo);
     }
 
+    //Lógica de negocio + delete. El delete es atómico en Repositorio
     public void eliminarTipoIncidencia(TipoIncidencia tipoAEliminar, Usuario usuarioActual) {
         if (!usuarioActual.equals(administrador))
             throw new TipoIncidenciaNoValida();
@@ -152,6 +154,7 @@ public class ServicioIncidencias {
         tipoRepo.delete(tipoAEliminar);
     }
 
+    //Simple lectura
     public Set<TipoIncidencia> listarTiposIncidencia(Usuario usuarioActual) {
         if (!usuarioActual.equals(administrador))
             throw new TipoIncidenciaNoValida();
@@ -159,14 +162,21 @@ public class ServicioIncidencias {
         return Collections.unmodifiableSet(new HashSet<>(tipoRepo.findAll()));
     }
 
+    // MANTENIDO @Transactional(readOnly = true): IMPRESCINDIBLE para Carga Perezosa (Lazy Loading).
+    // Necesario para que los tests o la capa cliente puedan acceder a las relaciones de Incidencia.
+    @Transactional(readOnly = true)
     public List<Incidencia> buscarPorUsuario(Usuario usuario) {
         return incidenciaRepo.findByUsuario(usuario);
     }
 
+    // MANTENIDO @Transactional(readOnly = true): IMPRESCINDIBLE para Carga Perezosa (Lazy Loading).
+    @Transactional(readOnly = true)
     public List<Incidencia> buscarPorTipo(TipoIncidencia tipo) {
         return incidenciaRepo.findByTipoIncidencia(tipo);
     }
 
+    // MANTENIDO @Transactional(readOnly = true): IMPRESCINDIBLE para Carga Perezosa (Lazy Loading).
+    @Transactional(readOnly = true)
     public List<Incidencia> buscarPorEstado(Incidencia.Estado estado) {
         return incidenciaRepo.findByEstado(estado);
     }
