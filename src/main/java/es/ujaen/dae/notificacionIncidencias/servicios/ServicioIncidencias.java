@@ -170,4 +170,8 @@ public class ServicioIncidencias {
     public List<Incidencia> buscarPorEstado(Incidencia.Estado estado) {
         return incidenciaRepo.findByEstado(estado);
     }
+
+    public List<Incidencia> buscarPorTipoYEstado(TipoIncidencia tipo, Incidencia.Estado estado) {
+        return incidenciaRepo.findByTipoIncidenciaAndEstado(tipo, estado);
+    }
 }
