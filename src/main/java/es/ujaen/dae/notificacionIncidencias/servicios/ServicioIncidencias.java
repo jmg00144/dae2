@@ -181,6 +181,8 @@ public class ServicioIncidencias {
         return incidenciaRepo.findByEstado(estado);
     }
 
+    // MANTENIDO @Transactional(readOnly = true): IMPRESCINDIBLE para Carga Perezosa (Lazy Loading).
+    @Transactional(readOnly = true)
     public List<Incidencia> buscarPorTipoYEstado(TipoIncidencia tipo, Incidencia.Estado estado) {
         return incidenciaRepo.findByTipoIncidenciaAndEstado(tipo, estado);
     }

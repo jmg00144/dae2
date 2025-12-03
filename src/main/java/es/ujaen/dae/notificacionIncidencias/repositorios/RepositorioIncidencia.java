@@ -68,6 +68,7 @@ public class RepositorioIncidencia {
                  .getResultList();
     }
 
+
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public List<Incidencia> findByTipoIncidenciaAndEstado(TipoIncidencia tipo, Incidencia.Estado estado) {
         return em.createQuery("SELECT i FROM Incidencia i WHERE i.tipoIncidencia = :tipo AND i.estado = :estado", Incidencia.class)
