@@ -81,15 +81,17 @@ public class ServicioIncidencias {
 
     //Se asume que no es una única unidad atómica de negocio
     public Incidencia crearIncidencia(Usuario usuario, TipoIncidencia tipo, @NotBlank String descripcion, Incidencia.Localizacion localizacion) {
+        // Validar que el usuario existe
         Usuario u = usuarioRepo.findByEmail(usuario.getEmail()).orElseThrow(IncidenciaNoValida::new);
 
-        if (tipo.getId() == 0 || !tipoRepo.existsById(tipo.getId())) {
-            tipo = tipoRepo.save(tipo);
-        }
+        // Validar que el tipo de incidencia existe
+       if (tipo.getId() == 0 || !tipoRepo.existsById(tipo.getId())) {
+        throw new TipoIncidenciaNoValida();
+     }
 
     // Proveer una localización por defecto no vacía para satisfacer las constraints de la entidad
     Incidencia incidencia = new Incidencia(0, tipo, java.sql.Date.valueOf(LocalDate.now()), descripcion, localizacion, Incidencia.Estado.PENDIENTE, u);
-        return incidenciaRepo.save(incidencia);
+    return incidenciaRepo.save(incidencia);
     }
 
     //Modificación de entidad gestionada, atomicidad en Repositorio
