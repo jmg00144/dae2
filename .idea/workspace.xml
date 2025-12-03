@@ -5,9 +5,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ea8ef359-88ae-40cb-80be-e022a37f4dd3" name="Changes" comment="UML ACTUALIZADO">
-      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/copilotDiffState.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/copilotDiffState.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/es/ujaen/dae/notificacionIncidencias/entidades/Incidencia.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/es/ujaen/dae/notificacionIncidencias/entidades/Incidencia.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/es/ujaen/dae/notificacionIncidencias/servicios/ServicioIncidencias.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/es/ujaen/dae/notificacionIncidencias/servicios/ServicioIncidencias.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/es/ujaen/dae/notificacionIncidencias/entidades/TestIncidencia.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/es/ujaen/dae/notificacionIncidencias/entidades/TestIncidencia.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/es/ujaen/dae/notificacionIncidencias/servicios/TestServicioIncidencias.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/es/ujaen/dae/notificacionIncidencias/servicios/TestServicioIncidencias.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -88,7 +91,7 @@
       <recent name="C:\Users\javim\Desktop\entrega-dae" />
     </key>
   </component>
-  <component name="RunManager" selected="Application.Main">
+  <component name="RunManager" selected="Spring Boot.NotificacionIncidencias">
     <configuration name="Main" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="org.example.Main" />
       <module name="Entrega" />
@@ -159,6 +162,9 @@
       <workItem from="1762188692886" duration="38000" />
       <workItem from="1762188782863" duration="116000" />
       <workItem from="1762188916829" duration="726000" />
+      <workItem from="1764608978085" duration="1457000" />
+      <workItem from="1764686424023" duration="60000" />
+      <workItem from="1764781182105" duration="1409000" />
     </task>
     <task id="LOCAL-00001" summary="Carpetas básicas añadidas. Rama Desarrollo creada">
       <option name="closed" value="true" />
@@ -239,6 +245,7 @@
     <MESSAGE value="pom.xml modificado" />
     <MESSAGE value="ServicioIncidencias y excepción IncidenciaNoEncontrada creados." />
     <MESSAGE value="UML ACTUALIZADO" />
-    <option name="LAST_COMMIT_MESSAGE" value="UML ACTUALIZADO" />
+    <MESSAGE value="commit de repos y servicios modificados" />
+    <option name="LAST_COMMIT_MESSAGE" value="commit de repos y servicios modificados" />
   </component>
 </project>

@@ -1,6 +1,7 @@
 package es.ujaen.dae.notificacionIncidencias.entidades;
 import java.util.Date;
-
+import jakarta.persistence.Embeddable;
+import java.util.Objects;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
@@ -17,6 +18,50 @@ import jakarta.validation.constraints.*;
 
 @Entity
 public class Incidencia {
+
+    @Embeddable
+    public static class Localizacion {
+        private Double latitud;
+        private Double longitud;
+
+        // Constructor vacío requerido por JPA
+        public Localizacion() {}
+
+        public Localizacion(Double latitud, Double longitud) {
+            this.latitud = latitud;
+            this.longitud = longitud;
+        }
+
+        // Getters y Setters
+        public Double getLatitud() {
+            return latitud;
+        }
+
+        public void setLatitud(Double latitud) {
+            this.latitud = latitud;
+        }
+
+        public Double getLongitud() {
+            return longitud;
+        }
+
+        public void setLongitud(Double longitud) {
+            this.longitud = longitud;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (o == null || getClass() != o.getClass()) return false;
+            Localizacion that = (Localizacion) o;
+            return Objects.equals(latitud, that.latitud) && Objects.equals(longitud, that.longitud);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(latitud, longitud);
+        }
+    }
 
     public enum Estado {
         PENDIENTE,
@@ -40,7 +85,7 @@ public class Incidencia {
     String descripcion;
     
     @NotBlank 
-    String localizacion;
+    Localizacion localizacion;
     
     @Enumerated(EnumType.STRING) 
     @NotNull 
@@ -53,7 +98,7 @@ public class Incidencia {
     //Constructor vacio
     public Incidencia(){}
 
-    public Incidencia(int id, TipoIncidencia tipoIncidencia, Date fecha, String descripcion, String localizacion,Estado estado, Usuario usuario){
+    public Incidencia(int id, TipoIncidencia tipoIncidencia, Date fecha, String descripcion, Localizacion localizacion,Estado estado, Usuario usuario){
         this.id = id;
         this.tipoIncidencia = tipoIncidencia;
         this.fecha = fecha;
@@ -97,11 +142,11 @@ public class Incidencia {
         this.descripcion = descripcion;
     }
 
-    public String getLocalizacion() {
+    public Localizacion getLocalizacion() {
         return localizacion;
     }
 
-    public void setLocalizacion(String localizacion) {
+    public void setLocalizacion(Localizacion localizacion) {
         this.localizacion = localizacion;
     }
 

@@ -1,6 +1,7 @@
 package es.ujaen.dae.notificacionIncidencias.servicios;
 
 import es.ujaen.dae.notificacionIncidencias.entidades.Incidencia;
+import es.ujaen.dae.notificacionIncidencias.entidades.Incidencia.Localizacion;
 import es.ujaen.dae.notificacionIncidencias.entidades.Incidencia.Estado;
 import es.ujaen.dae.notificacionIncidencias.entidades.TipoIncidencia;
 import es.ujaen.dae.notificacionIncidencias.entidades.Usuario;
@@ -189,6 +190,7 @@ public class TestServicioIncidencias {
     @DirtiesContext
     void testEliminarTipoIncidencia_ConYSinIncidencias() {
         // 1. Preparación: Crear tipos y usuarios
+        Localizacion loc = new Localizacion(33.2, -7.5);
         var tipoLimpieza = new TipoIncidencia(0, "Limpieza", "Necesidad de limpieza");
         servicio.crearTipoIncidencia(tipoLimpieza, administrador);
         TipoIncidencia tipoLimpiezaManaged = servicio.listarTiposIncidencia(administrador).iterator().next(); // Obtenemos el objeto managed con ID
@@ -205,7 +207,7 @@ public class TestServicioIncidencias {
                 .as("Solo el administrador puede eliminar tipos.");
 
         // 3. Intento de eliminación cuando existen incidencias asociadas (debe fallar con TipoIncidenciaNoValida)
-        Incidencia incidenciaAsociada = servicio.crearIncidencia(usuarioIncidenciaManaged, tipoLimpiezaManaged, "Incidencia de limpieza de prueba", "Aula 101");
+        Incidencia incidenciaAsociada = servicio.crearIncidencia(usuarioIncidenciaManaged, tipoLimpiezaManaged, "Incidencia de limpieza de prueba", loc);
 
         assertThatThrownBy(() -> servicio.eliminarTipoIncidencia(tipoLimpiezaManaged, administrador))
                 .isInstanceOf(TipoIncidenciaNoValida.class)
@@ -227,6 +229,8 @@ public class TestServicioIncidencias {
     @DirtiesContext
     void testActualizarIncidencia_RestriccionesDeEstado() {
         // Preparación
+        Localizacion loc = new Localizacion(33.2, -7.5);
+
         String email = "update@test.com";
         var usuarioCreador = new Usuario("Creador", "Test", Date.valueOf(LocalDate.of(1999, 4, 4)),
                 "Av. Test", "600000003", email, "update", "pass4");
@@ -238,13 +242,13 @@ public class TestServicioIncidencias {
         TipoIncidencia tipoManaged = servicio.listarTiposIncidencia(administrador).iterator().next();
 
         // Crear la incidencia mediante el servicio (el servicio ahora provee una localización por defecto no vacía)
-        Incidencia incidenciaOriginal = servicio.crearIncidencia(usuarioCreadorManaged, tipoManaged, "La bombilla parpadea", "Aula B-204");
+        Incidencia incidenciaOriginal = servicio.crearIncidencia(usuarioCreadorManaged, tipoManaged, "La bombilla parpadea", loc);
         int incidenciaId = incidenciaOriginal.getId();
 
         String nuevaDesc = "La bombilla está totalmente apagada ahora.";
         
         // 1. Actualización por el USUARIO CREADOR (Estado: PENDIENTE) -> Éxito
-        servicio.actualizarIncidencia(incidenciaOriginal, nuevaDesc, "Despacho B-105", usuarioCreadorManaged);
+        servicio.actualizarIncidencia(incidenciaOriginal, nuevaDesc, loc, usuarioCreadorManaged);
         
         // Aserción: Consultamos el repo para verificar la persistencia
         Incidencia incidenciaActualizada1 = incidenciaRepo.findById(incidenciaId).get();
@@ -254,13 +258,13 @@ public class TestServicioIncidencias {
         servicio.cambiarEstadoIncidencia(incidenciaOriginal, Incidencia.Estado.EN_EVALUACION, administrador);
 
         // 3. Intento de actualización por el USUARIO CREADOR (Estado: EN_EVALUACION) -> Falla
-        assertThatThrownBy(() -> servicio.actualizarIncidencia(incidenciaOriginal, "Intento de cambio", "Local", usuarioCreadorManaged))
+        assertThatThrownBy(() -> servicio.actualizarIncidencia(incidenciaOriginal, "Intento de cambio", loc, usuarioCreadorManaged))
                 .isInstanceOf(IncidenciaNoValida.class)
                 .as("El usuario normal NO debe poder modificar incidencias que no están PENDIENTES.");
         
         // 4. Intento de actualización por el ADMINISTRADOR (Estado: EN_EVALUACION) -> Éxito
         String descAdmin = "El electricista va de camino.";
-        servicio.actualizarIncidencia(incidenciaOriginal, descAdmin, "Edificio Principal", administrador);
+        servicio.actualizarIncidencia(incidenciaOriginal, descAdmin, loc, administrador);
         
         // Aserción: Consultamos el repo para verificar la persistencia
         Incidencia incidenciaActualizada2 = incidenciaRepo.findById(incidenciaId).get();
@@ -274,6 +278,7 @@ public class TestServicioIncidencias {
     @DirtiesContext
     void testCambiarEstadoIncidencia_RestriccionDePermiso() {
         // Preparación
+        Localizacion loc = new Localizacion(33.2, -7.5);
         String email = "estado@test.com";
         var usuarioNormal = new Usuario("Estado", "Test", Date.valueOf(LocalDate.of(1990, 1, 1)),
                 "Av. Test", "600000004", email, "estado", "pass5");
@@ -285,7 +290,7 @@ public class TestServicioIncidencias {
         TipoIncidencia tipoManaged = servicio.listarTiposIncidencia(administrador).iterator().next();
 
         // Crear la incidencia mediante el servicio (el servicio provee una localización por defecto no vacía)
-        Incidencia incidenciaOriginal = servicio.crearIncidencia(usuarioNormalManaged, tipoManaged, "Ruido constante", "Biblioteca");
+        Incidencia incidenciaOriginal = servicio.crearIncidencia(usuarioNormalManaged, tipoManaged, "Ruido constante", loc);
         int incidenciaId = incidenciaOriginal.getId();
 
         // 1. Intento de cambio de estado por el usuario creador (debe fallar con IncidenciaNoValida)
@@ -315,6 +320,7 @@ public class TestServicioIncidencias {
     @DirtiesContext
     void testEliminarIncidencia_RestriccionesDeEstado() {
         // Preparación
+        Localizacion loc = new Localizacion(33.2, -7.5);
         String email = "delete@test.com";
         var usuarioCreador = new Usuario("Delete", "Tester", Date.valueOf(LocalDate.of(2000, 5, 5)),
                 "Av. Test", "600000005", email, "delete", "pass6");
@@ -325,8 +331,8 @@ public class TestServicioIncidencias {
         servicio.crearTipoIncidencia(tipo, administrador);
         TipoIncidencia tipoManaged = servicio.listarTiposIncidencia(administrador).iterator().next();
 
-        Incidencia incidenciaPendiente = servicio.crearIncidencia(usuarioCreadorManaged, tipoManaged, "Incidencia PENDIENTE", "Pasillo A");
-        Incidencia incidenciaNoEliminable = servicio.crearIncidencia(usuarioCreadorManaged, tipoManaged, "Incidencia EN_EVALUACION", "Pasillo B");
+        Incidencia incidenciaPendiente = servicio.crearIncidencia(usuarioCreadorManaged, tipoManaged, "Incidencia PENDIENTE", loc);
+        Incidencia incidenciaNoEliminable = servicio.crearIncidencia(usuarioCreadorManaged, tipoManaged, "Incidencia EN_EVALUACION", loc);
         
         // Cambiar el estado de incidenciaNoEliminable a EN_EVALUACION para que el usuario creador no pueda eliminarla
         servicio.cambiarEstadoIncidencia(incidenciaNoEliminable, Incidencia.Estado.EN_EVALUACION, administrador);

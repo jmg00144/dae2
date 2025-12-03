@@ -80,7 +80,7 @@ public class ServicioIncidencias {
     }
 
     @Transactional
-    public Incidencia crearIncidencia(Usuario usuario, TipoIncidencia tipo, @NotBlank String descripcion, String localizacion) {
+    public Incidencia crearIncidencia(Usuario usuario, TipoIncidencia tipo, @NotBlank String descripcion, Incidencia.Localizacion localizacion) {
         Usuario u = usuarioRepo.findByEmail(usuario.getEmail()).orElseThrow(IncidenciaNoValida::new);
 
         if (tipo.getId() == 0 || !tipoRepo.existsById(tipo.getId())) {
@@ -93,7 +93,7 @@ public class ServicioIncidencias {
     }
 
     @Transactional
-    public void actualizarIncidencia(Incidencia incidencia, String nuevaDescripcion, String nuevaLocalizacion, Usuario usuarioActual) {
+    public void actualizarIncidencia(Incidencia incidencia, String nuevaDescripcion, Incidencia.Localizacion nuevaLocalizacion, Usuario usuarioActual) {
         if (incidencia == null)
             throw new IncidenciaNoEncontrada();
 
